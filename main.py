@@ -4,7 +4,7 @@ import re
 from datetime import datetime
 
 # ব্যাকআপ ইমেজের ইউআরএল
-BACKUP_LOGO = "https://github.com/starottbdofficial/ibstv_01610598422/blob/main/20260902_045900.png?raw=true"
+BACKUP_LOGO = "https://github.com/starottbdofficial/Adult-/blob/main/18+live.png?raw=true"
 
 def fetch_m3u(url):
     try:
