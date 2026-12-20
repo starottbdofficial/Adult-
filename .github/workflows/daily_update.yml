@@ -1,41 +1,39 @@
-name: Daily Playlist Update
+name: Auto Update M3U Playlist
 
 on:
   schedule:
-    - cron: '0 0 * * *'  # প্রতিদিন রাত ১২টায় রান হবে
-  workflow_dispatch:      # ম্যানুয়ালি রান করার বাটন
+    # প্রতি ১ ঘণ্টা পর পর অটোমেটিক চলবে (Cron syntax)
+    - cron: '0 * * * *'
+  workflow_dispatch: # চাইলে ম্যানুয়ালি রান করার অপশন
 
 permissions:
-  contents: write  # GitHub-এ রাইট পারমিশন নিশ্চিত করা হলো
+  contents: write
 
 jobs:
-  build:
+  update-playlist:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
+      - name: Check out repository
+        uses: actions/checkout@v4
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.9'
+          python-version: '3.x'
 
       - name: Install dependencies
-        run: pip install requests
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests
 
-      - name: Run script
-        run: python main.py
+      - name: Run script to generate playlist
+        run: python convert.py
 
       - name: Commit and push changes
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          
-          # ফাইল পরিবর্তন চেক করা
-          if [ -n "$(git status --porcelain)" ]; then
-            git add playlist.m3u
-            git commit -m "Auto-update playlist: $(date '+%Y-%m-%d %H:%M:%S')"
-            git push
-          else
-            echo "কোনো পরিবর্তন নেই, আপডেট করার প্রয়োজন নেই।"
-          fi
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action Bot"
+          git add playlist.m3u
+          git status
+          git diff-index --quiet HEAD || (git commit -m "Auto update playlist [$(date -u +'%Y-%m-%d %H:%M:%S UTC')]" && git push)
