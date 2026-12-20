@@ -1,2 +1,0 @@
-# Adult-
-Only Adult content 
